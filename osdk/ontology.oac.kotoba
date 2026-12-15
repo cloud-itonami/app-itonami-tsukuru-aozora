@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-tsukuru-aozora
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.tsukurumanufacturingontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-tsukuru-aozora")
+  (:iri-base "https://itonami.cloud/ns/tsukuru-manufacturing-ontology#")
+
+  (class :tsukuru-manufacturing-ontology/ProductionOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/orderCode :tsukuru-manufacturing-ontology/status :tsukuru-manufacturing-ontology/quantity :tsukuru-manufacturing-ontology/estimatedLeadTimeDays])
+    (:invariant "A ProductionOrder may only transition from 'created' to 'in-progress', from 'in-progress' to 'completed' or 'cancelled', and no other transi")
+    (:meaning "governor"))
+
+  (class :tsukuru-manufacturing-ontology/Manufacturer
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/manufacturerName :tsukuru-manufacturing-ontology/countryCode :tsukuru-manufacturing-ontology/certificationLevel :tsukuru-manufacturing-ontology/activeCapacity :tsukuru-manufacturing-ontology/registeredAt])
+    (:invariant "A RunPackage must have a completed ExportControlScreening with result 'cleared' before it can be assigned to a Manufacturer for production.")
+    (:meaning "invariant"))
+
+  (class :tsukuru-manufacturing-ontology/QualityInspection
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/inspectionResult :tsukuru-manufacturing-ontology/defectCount :tsukuru-manufacturing-ontology/defectRate :tsukuru-manufacturing-ontology/inspectedAt :tsukuru-manufacturing-ontology/inspectorId])
+    (:invariant "A ProductionOrder cannot be marked 'completed' unless all associated QualityInspection records have result 'pass' or 'conditional-pass'.")
+    (:meaning "invariant"))
+
+  (class :tsukuru-manufacturing-ontology/ProcessCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/processCode :tsukuru-manufacturing-ontology/processName :tsukuru-manufacturing-ontology/automationCoverage :tsukuru-manufacturing-ontology/catalogVersion :tsukuru-manufacturing-ontology/lastModifiedAt])
+    (:invariant "A RunPackage is only valid (isValidated=true) when validationErrors equals zero and all referenced ProcessCatalogEntry entries have automati")
+    (:meaning "governor"))
+
+  (class :tsukuru-manufacturing-ontology/ExportControlScreening
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/screeningResult :tsukuru-manufacturing-ontology/hsCode :tsukuru-manufacturing-ontology/screenedAt :tsukuru-manufacturing-ontology/isDenied])
+    (:invariant "The sum of quantity across all active ProductionOrders assigned to a Manufacturer must not exceed that Manufacturer's activeCapacity.")
+    (:meaning "invariant"))
+
+  (class :tsukuru-manufacturing-ontology/RunPackage
+    (:extends [:kotoba/Resource])
+    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
+    (:primary-key :tsukuru-manufacturing-ontology/entityId)
+    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/packageVersion :tsukuru-manufacturing-ontology/isValidated :tsukuru-manufacturing-ontology/validationErrors :tsukuru-manufacturing-ontology/preparedAt :tsukuru-manufacturing-ontology/validatedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A validated package of process steps, manufacturer assignments, and quality gates assembled for a production run."))
+
+  (relation :tsukuru-manufacturing-ontology/orderAssignedToManufacturer
+    (:from :tsukuru-manufacturing-ontology/ProductionOrder)
+    (:to :tsukuru-manufacturing-ontology/Manufacturer)
+    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+
+  (relation :tsukuru-manufacturing-ontology/orderHasInspection
+    (:from :tsukuru-manufacturing-ontology/ProductionOrder)
+    (:to :tsukuru-manufacturing-ontology/QualityInspection)
+    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+
+  (relation :tsukuru-manufacturing-ontology/runPackageReferencesProcess
+    (:from :tsukuru-manufacturing-ontology/RunPackage)
+    (:to :tsukuru-manufacturing-ontology/ProcessCatalogEntry)
+    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+
+  (relation :tsukuru-manufacturing-ontology/runPackageScreenedForExport
+    (:from :tsukuru-manufacturing-ontology/RunPackage)
+    (:to :tsukuru-manufacturing-ontology/ExportControlScreening)
+    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+
+  (relation :tsukuru-manufacturing-ontology/manufacturerOperatesProcess
+    (:from :tsukuru-manufacturing-ontology/Manufacturer)
+    (:to :tsukuru-manufacturing-ontology/ProcessCatalogEntry)
+    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+
+  (action :tsukuru-manufacturing-ontology/create-production-order
+    (:target :tsukuru-manufacturing-ontology/ProductionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new production order with initial status 'created', assigns quantity and estimated lead time, and records the creation timestamp."))
+
+  (action :tsukuru-manufacturing-ontology/update-order-status
+    (:target :tsukuru-manufacturing-ontology/ProductionOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions a production order to a new lifecycle status (in-progress, completed, or cancelled) and updates the modification timestamp."))
+
+  (action :tsukuru-manufacturing-ontology/submit-quality-inspection
+    (:target :tsukuru-manufacturing-ontology/QualityInspection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate."))
+
+  (action :tsukuru-manufacturing-ontology/validate-run-package
+    (:target :tsukuru-manufacturing-ontology/RunPackage)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs validation checks on a prepared run package, updating the isValidated flag and recording any validation errors found."))
+
+  (action :tsukuru-manufacturing-ontology/screen-export-control
+    (:target :tsukuru-manufacturing-ontology/ExportControlScreening)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result."))
+
+  (action :tsukuru-manufacturing-ontology/register-manufacturer
+    (:target :tsukuru-manufacturing-ontology/Manufacturer)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity."))
+
+)
