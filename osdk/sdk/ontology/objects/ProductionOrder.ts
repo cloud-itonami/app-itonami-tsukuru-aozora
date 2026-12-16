@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { Manufacturer } from './Manufacturer.js';
 import type { QualityInspection } from './QualityInspection.js';
+import type { ExportControlScreening } from './ExportControlScreening.js';
+import type { ProductionProgress } from './ProductionProgress.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +20,35 @@ import type {
 
 export namespace ProductionOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'estimatedLeadTimeDays'
     | 'executionMode'
+    | 'exportControlled'
     | 'governanceStatus'
-    | 'orderCode'
+    | 'ontologyVerificationState'
     | 'quantity'
+    | 'repositoryAnchorId'
     | 'status'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedOrders: Manufacturer.ObjectSet;
-    readonly inspectionRecords: QualityInspection.ObjectSet;
+    readonly inspectionRecord: $SingleLinkAccessor<QualityInspection>;
+    readonly manufacturingManufacturer: $SingleLinkAccessor<Manufacturer>;
+    readonly screeningRecord: $SingleLinkAccessor<ExportControlScreening>;
+    readonly trackedOrder: $SingleLinkAccessor<ProductionProgress>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,21 +82,33 @@ export namespace ProductionOrder {
     /**
      *   property status: active
      *
+     *   display name: 'ExportControlled'
+     */
+    readonly exportControlled: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly orderCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'Quantity'
      */
     readonly quantity: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +157,7 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
     strictProps: ProductionOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ProductionOrder';
-    description: 'A manufacturing order placed through the Tsukuru actor for a specific product run, tracking lifecycle from creation to completion.';
+    description: 'A factory-direct order placed through the Tsukuru actor, tracking lifecycle from creation through fulfillment.';
     displayName: 'Production Order';
     icon: {
       type: 'blueprint';
@@ -141,19 +166,27 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedOrders: $ObjectMetadata.Link<Manufacturer, true>;
-      inspectionRecords: $ObjectMetadata.Link<QualityInspection, true>;
+      inspectionRecord: $ObjectMetadata.Link<QualityInspection, false>;
+      manufacturingManufacturer: $ObjectMetadata.Link<Manufacturer, false>;
+      screeningRecord: $ObjectMetadata.Link<ExportControlScreening, false>;
+      trackedOrder: $ObjectMetadata.Link<ProductionProgress, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,21 +220,33 @@ export interface ProductionOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExportControlled'
+       */
+      exportControlled: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderCode'
+       *   display name: 'OntologyVerificationState'
        */
-      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'Quantity'
        */
       quantity: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

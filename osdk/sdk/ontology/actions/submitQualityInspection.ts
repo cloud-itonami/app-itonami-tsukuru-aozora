@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace submitQualityInspection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace submitQualityInspection {
       multiplicity: false;
       nullable: false;
       type: 'integer';
-    };
-    defectRate: {
-      displayName: 'DefectRate';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -56,19 +56,31 @@ export namespace submitQualityInspection {
     inspectedAt: {
       displayName: 'InspectedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    inspectionResult: {
-      displayName: 'InspectionResult';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    inspectorId: {
-      displayName: 'InspectorId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    passed: {
+      displayName: 'Passed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    result: {
+      displayName: 'Result';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,14 +98,14 @@ export namespace submitQualityInspection {
   };
 
   /**
-   * Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.
+   * Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly defectCount: ActionParam.PrimitiveType<'integer'>;
-
-    readonly defectRate: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +115,15 @@ export namespace submitQualityInspection {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly inspectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly inspectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly inspectionResult: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly inspectorId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly passed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly result: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace submitQualityInspection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.
+     * Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: submitQualityInspection.Params,
@@ -132,29 +148,31 @@ export namespace submitQualityInspection {
 }
 
 /**
- * Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.
+ * Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"integer">} defectCount
- * @param {ActionParam.PrimitiveType<"double">} defectRate
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [inspectedAt]
- * @param {ActionParam.PrimitiveType<"string">} inspectionResult
- * @param {ActionParam.PrimitiveType<"string">} [inspectorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} inspectedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"boolean">} [passed]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} result
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface submitQualityInspection extends ActionDefinition<submitQualityInspection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'submitQualityInspection';
-    description: 'Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.';
+    description: 'Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.';
     displayName: 'Submit Quality Inspection';
     modifiedEntities: {
       QualityInspection: {

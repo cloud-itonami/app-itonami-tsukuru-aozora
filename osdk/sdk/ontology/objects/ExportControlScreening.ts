@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RunPackage } from './RunPackage.js';
+import type { ProductionOrder } from './ProductionOrder.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,31 @@ import type {
 
 export namespace ExportControlScreening {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hsCode'
-    | 'isDenied'
+    | 'hsClassificationCode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'screenedAt'
     | 'screeningResult'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentPackage: $SingleLinkAccessor<RunPackage>;
+    readonly screenedOrders: ProductionOrder.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +75,21 @@ export namespace ExportControlScreening {
     /**
      *   property status: active
      *
-     *   display name: 'HsCode'
+     *   display name: 'HsClassificationCode'
      */
-    readonly hsCode: $PropType['string'] | undefined;
+    readonly hsClassificationCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsDenied'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isDenied: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +144,7 @@ export interface ExportControlScreening extends $ObjectTypeDefinition {
     strictProps: ExportControlScreening.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExportControlScreening';
-    description: 'An export-control screening record that determines whether a production order or component is subject to trade restrictions.';
+    description: 'An export control screening record that determines whether a production order or manufacturer is permitted for international trade.';
     displayName: 'Export Control Screening';
     icon: {
       type: 'blueprint';
@@ -139,18 +153,24 @@ export interface ExportControlScreening extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentPackage: $ObjectMetadata.Link<RunPackage, false>;
+      screenedOrders: $ObjectMetadata.Link<ProductionOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +204,21 @@ export interface ExportControlScreening extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HsCode'
+       *   display name: 'HsClassificationCode'
        */
-      hsCode: $PropertyDef<'string', 'nullable', 'single'>;
+      hsClassificationCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsDenied'
+       *   display name: 'OntologyVerificationState'
        */
-      isDenied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

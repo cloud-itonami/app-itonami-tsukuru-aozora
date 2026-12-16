@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { RunPackage } from './RunPackage.js';
-import type { Manufacturer } from './Manufacturer.js';
+import type { ProductionOrder } from './ProductionOrder.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,39 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ProcessCatalogEntry {
+export namespace ProductionProgress {
   export type PropertyKeys =
-    | 'automationCoverage'
-    | 'catalogVersion'
+    | 'canonicalTargetId'
+    | 'completionPercent'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastModifiedAt'
-    | 'processCode'
-    | 'processName'
+    | 'milestone'
+    | 'ontologyVerificationState'
+    | 'reportedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verified';
 
   export interface Links {
-    readonly operatingManufacturers: $SingleLinkAccessor<Manufacturer>;
-    readonly referencingPackages: $SingleLinkAccessor<RunPackage>;
+    readonly progressRecords: ProductionOrder.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AutomationCoverage'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly automationCoverage: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CatalogVersion'
+     *   display name: 'CompletionPercent'
      */
-    readonly catalogVersion: $PropType['string'] | undefined;
+    readonly completionPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +82,27 @@ export namespace ProcessCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'Milestone'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly milestone: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly processCode: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProcessName'
+     *   display name: 'ReportedAt'
      */
-    readonly processName: $PropType['string'] | undefined;
+    readonly reportedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace ProcessCatalogEntry {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verified'
+     */
+    readonly verified: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ProcessCatalogEntry, ProcessCatalogEntry.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<ProductionProgress, ProductionProgress.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessCatalogEntry.Props = keyof ProcessCatalogEntry.Props,
-  > = $Osdk.Instance<ProcessCatalogEntry, OPTIONS, K>;
+    K extends keyof ProductionProgress.Props = keyof ProductionProgress.Props,
+  > = $Osdk.Instance<ProductionProgress, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ProcessCatalogEntry.Props = keyof ProcessCatalogEntry.Props,
+    K extends keyof ProductionProgress.Props = keyof ProductionProgress.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
+export interface ProductionProgress extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ProcessCatalogEntry';
+  apiName: 'ProductionProgress';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ProcessCatalogEntry.ObjectSet;
-    props: ProcessCatalogEntry.Props;
-    linksType: ProcessCatalogEntry.Links;
-    strictProps: ProcessCatalogEntry.StrictProps;
+    objectSet: ProductionProgress.ObjectSet;
+    props: ProductionProgress.Props;
+    linksType: ProductionProgress.Links;
+    strictProps: ProductionProgress.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'ProcessCatalogEntry';
-    description: 'A cataloged manufacturing process step with automation coverage metadata, used to plan production runs.';
-    displayName: 'Process Catalog Entry';
+    apiName: 'ProductionProgress';
+    description: 'A milestone or progress report recorded against a production order, tracking manufacturing execution.';
+    displayName: 'Production Progress';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +160,13 @@ export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatingManufacturers: $ObjectMetadata.Link<Manufacturer, false>;
-      referencingPackages: $ObjectMetadata.Link<RunPackage, false>;
+      progressRecords: $ObjectMetadata.Link<ProductionOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +175,15 @@ export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AutomationCoverage'
+       *   display name: 'CanonicalTargetId'
        */
-      automationCoverage: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CatalogVersion'
+       *   display name: 'CompletionPercent'
        */
-      catalogVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      completionPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +217,27 @@ export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'Milestone'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      milestone: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessCode'
+       *   display name: 'OntologyVerificationState'
        */
-      processCode: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProcessName'
+       *   display name: 'ReportedAt'
        */
-      processName: $PropertyDef<'string', 'nullable', 'single'>;
+      reportedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,8 +250,14 @@ export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verified'
+       */
+      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
-    rid: 'ri.ProcessCatalogEntry';
+    rid: 'ri.ProductionProgress';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -242,13 +265,13 @@ export interface ProcessCatalogEntry extends $ObjectTypeDefinition {
   };
 }
 
-export const ProcessCatalogEntry = {
+export const ProductionProgress = {
   type: 'object',
-  apiName: 'ProcessCatalogEntry',
+  apiName: 'ProductionProgress',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ProcessCatalogEntry',
+    rid: 'ri.ProductionProgress',
   },
-} satisfies ProcessCatalogEntry & { internalDoNotUseMetadata: { rid: string } } as ProcessCatalogEntry;
+} satisfies ProductionProgress & { internalDoNotUseMetadata: { rid: string } } as ProductionProgress;

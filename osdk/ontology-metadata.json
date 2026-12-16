@@ -2,7 +2,7 @@
   "actionTypes": {
     "create-production-order": {
       "apiName": "create-production-order",
-      "description": "Creates a new production order with initial status 'created', assigns quantity and estimated lead time, and records the creation timestamp.",
+      "description": "Creates a new factory-direct production order, estimating lead time and determining export control requirements.",
       "displayName": "Create Production Order",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -44,7 +53,7 @@
           },
           "description": "",
           "displayName": "EstimatedLeadTimeDays",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -73,6 +82,15 @@
               }
             }
           }
+        },
+        "exportControlled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ExportControlled",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -109,13 +127,13 @@
             }
           }
         },
-        "orderCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrderCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "quantity": {
@@ -125,6 +143,15 @@
           "description": "",
           "displayName": "Quantity",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "status": {
@@ -160,7 +187,7 @@
     },
     "register-manufacturer": {
       "apiName": "register-manufacturer",
-      "description": "Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.",
+      "description": "Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.",
       "displayName": "Register Manufacturer",
       "operations": [
         {
@@ -169,12 +196,30 @@
         }
       ],
       "parameters": {
-        "activeCapacity": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capacityUnits": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ActiveCapacity",
+          "displayName": "CapacityUnits",
           "required": false,
           "typeClasses": []
         },
@@ -184,16 +229,7 @@
           },
           "description": "",
           "displayName": "CertificationLevel",
-          "required": true,
-          "typeClasses": []
-        },
-        "countryCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CountryCode",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -202,6 +238,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "displayName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DisplayName",
           "required": true,
           "typeClasses": []
         },
@@ -285,21 +330,30 @@
             }
           }
         },
-        "manufacturerName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ManufacturerName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "registeredAt": {
+        "registrationDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "RegistrationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -325,17 +379,35 @@
       "rid": "ri.action.register-manufacturer",
       "status": "ACTIVE"
     },
-    "screen-export-control": {
-      "apiName": "screen-export-control",
-      "description": "Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.",
-      "displayName": "Screen Export Control",
+    "report-production-milestone": {
+      "apiName": "report-production-milestone",
+      "description": "Reports a manufacturing milestone against an active production order, updating completion tracking.",
+      "displayName": "Report Production Milestone",
       "operations": [
         {
-          "objectTypeApiName": "ExportControlScreening",
+          "objectTypeApiName": "ProductionProgress",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completionPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CompletionPercent",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -425,21 +497,206 @@
             }
           }
         },
-        "hsCode": {
+        "milestone": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "HsCode",
+          "displayName": "Milestone",
           "required": true,
           "typeClasses": []
         },
-        "isDenied": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reportedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReportedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "verified": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsDenied",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.report-production-milestone",
+      "status": "ACTIVE"
+    },
+    "screen-export-control": {
+      "apiName": "screen-export-control",
+      "description": "Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.",
+      "displayName": "Screen Export Control",
+      "operations": [
+        {
+          "objectTypeApiName": "ExportControlScreening",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "hsClassificationCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HsClassificationCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -485,7 +742,7 @@
     },
     "submit-quality-inspection": {
       "apiName": "submit-quality-inspection",
-      "description": "Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.",
+      "description": "Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.",
       "displayName": "Submit Quality Inspection",
       "operations": [
         {
@@ -494,6 +751,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -509,15 +775,6 @@
           },
           "description": "",
           "displayName": "DefectCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "defectRate": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DefectRate",
           "required": true,
           "typeClasses": []
         },
@@ -607,25 +864,43 @@
           },
           "description": "",
           "displayName": "InspectedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "inspectionResult": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "InspectionResult",
           "required": true,
           "typeClasses": []
         },
-        "inspectorId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InspectorId",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "passed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Passed",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "result": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Result",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +927,7 @@
     },
     "update-order-status": {
       "apiName": "update-order-status",
-      "description": "Transitions a production order to a new lifecycle status (in-progress, completed, or cancelled) and updates the modification timestamp.",
+      "description": "Transitions a production order to a new lifecycle status, enforcing valid state machine transitions.",
       "displayName": "Update Order Status",
       "operations": [
         {
@@ -661,6 +936,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -694,7 +978,7 @@
           },
           "description": "",
           "displayName": "EstimatedLeadTimeDays",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -723,6 +1007,15 @@
               }
             }
           }
+        },
+        "exportControlled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ExportControlled",
+          "required": false,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -759,13 +1052,13 @@
             }
           }
         },
-        "orderCode": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "OrderCode",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "quantity": {
@@ -775,6 +1068,15 @@
           "description": "",
           "displayName": "Quantity",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "status": {
@@ -807,288 +1109,113 @@
       },
       "rid": "ri.action.update-order-status",
       "status": "ACTIVE"
-    },
-    "validate-run-package": {
-      "apiName": "validate-run-package",
-      "description": "Runs validation checks on a prepared run package, updating the isValidated flag and recording any validation errors found.",
-      "displayName": "Validate Run Package",
-      "operations": [
-        {
-          "objectTypeApiName": "RunPackage",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isValidated": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsValidated",
-          "required": true,
-          "typeClasses": []
-        },
-        "packageVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PackageVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "preparedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PreparedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ValidatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        },
-        "validationErrors": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ValidationErrors",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.validate-run-package",
-      "status": "ACTIVE"
     }
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-tsukuru-aozora under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ExportControlScreening": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1097,12 +1224,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentPackage",
-          "cardinality": "ONE",
-          "displayName": "parentPackage",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RunPackage.run-package-screened-for-export.ExportControlScreening",
-          "objectTypeApiName": "RunPackage",
+          "apiName": "screenedOrders",
+          "cardinality": "MANY",
+          "displayName": "screenedOrders",
+          "linkTypeRid": "ri.ExportControlScreening.screens-order.ProductionOrder",
+          "objectTypeApiName": "ProductionOrder",
           "status": "ACTIVE"
         }
       ],
@@ -1110,7 +1236,7 @@
         "aliases": [],
         "apiName": "ExportControlScreening",
         "datasources": [],
-        "description": "An export-control screening record that determines whether a production order or component is subject to trade restrictions.",
+        "description": "An export control screening record that determines whether a production order or manufacturer is permitted for international trade.",
         "displayName": "Export Control Screening",
         "icon": {
           "color": "#2D72D2",
@@ -1120,6 +1246,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ExportControlScreening.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1180,24 +1318,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hsCode": {
+          "hsClassificationCode": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "HsCode",
-            "rid": "ri.ExportControlScreening.hsCode",
+            "displayName": "HsClassificationCode",
+            "rid": "ri.ExportControlScreening.hsClassificationCode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isDenied": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsDenied",
-            "rid": "ri.ExportControlScreening.isDenied",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ExportControlScreening.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ExportControlScreening.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1259,10 +1409,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "Manufacturer": {
+    "Factory": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1271,20 +1421,247 @@
       },
       "linkTypes": [
         {
-          "apiName": "orderRecords",
+          "apiName": "operatingManufacturer",
           "cardinality": "ONE",
-          "displayName": "orderRecords",
+          "displayName": "operatingManufacturer",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProductionOrder.order-assigned-to-manufacturer.Manufacturer",
+          "linkTypeRid": "ri.Manufacturer.operates-factory.Factory",
+          "objectTypeApiName": "Manufacturer",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "Factory",
+        "datasources": [],
+        "description": "A physical manufacturing facility registered in the factory registry, associated with one or more manufacturers.",
+        "displayName": "Factory",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "automationCoverage": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "AutomationCoverage",
+            "rid": "ri.Factory.automationCoverage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Factory.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.Factory.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.Factory.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.Factory.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.Factory.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.Factory.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "locationCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "LocationCode",
+            "rid": "ri.Factory.locationCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Factory.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "operational": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Operational",
+            "rid": "ri.Factory.operational",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.Factory.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Factory.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.Factory.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.Factory.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.Factory",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "Manufacturer": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "productionOrders",
+          "cardinality": "MANY",
+          "displayName": "productionOrders",
+          "linkTypeRid": "ri.Manufacturer.manufactures-order.ProductionOrder",
           "objectTypeApiName": "ProductionOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "operatedProcesses",
+          "apiName": "factories",
           "cardinality": "MANY",
-          "displayName": "operatedProcesses",
-          "linkTypeRid": "ri.Manufacturer.manufacturer-operates-process.ProcessCatalogEntry",
-          "objectTypeApiName": "ProcessCatalogEntry",
+          "displayName": "factories",
+          "linkTypeRid": "ri.Manufacturer.operates-factory.Factory",
+          "objectTypeApiName": "Factory",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsukuru-manufacturing-orchestration-to-repository-anchor.Manufacturer",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsukuru-manufacturing-orchestration-to-canonical-parent.Manufacturer",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1292,7 +1669,7 @@
         "aliases": [],
         "apiName": "Manufacturer",
         "datasources": [],
-        "description": "A registered manufacturing entity in the Tsukuru marketplace, capable of producing cataloged products.",
+        "description": "A registered manufacturing entity in the Tsukuru marketplace, identified by a DID and capable of fulfilling production orders.",
         "displayName": "Manufacturer",
         "icon": {
           "color": "#2D72D2",
@@ -1302,12 +1679,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "activeCapacity": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.Manufacturer.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.Manufacturer.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capacityUnits": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ActiveCapacity",
-            "rid": "ri.Manufacturer.activeCapacity",
+            "displayName": "CapacityUnits",
+            "rid": "ri.Manufacturer.capacityUnits",
             "status": {
               "type": "active"
             },
@@ -1326,24 +1727,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "countryCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CountryCode",
-            "rid": "ri.Manufacturer.countryCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.Manufacturer.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "displayName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DisplayName",
+            "rid": "ri.Manufacturer.displayName",
             "status": {
               "type": "active"
             },
@@ -1398,24 +1799,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "manufacturerName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ManufacturerName",
-            "rid": "ri.Manufacturer.manufacturerName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.Manufacturer.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "registrationDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.Manufacturer.registeredAt",
+            "displayName": "RegistrationDate",
+            "rid": "ri.Manufacturer.registrationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.Manufacturer.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1453,205 +1866,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "ProcessCatalogEntry": {
-      "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
-      "linkTypes": [
-        {
-          "apiName": "referencingPackages",
-          "cardinality": "ONE",
-          "displayName": "referencingPackages",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RunPackage.run-package-references-process.ProcessCatalogEntry",
-          "objectTypeApiName": "RunPackage",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "operatingManufacturers",
-          "cardinality": "ONE",
-          "displayName": "operatingManufacturers",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.Manufacturer.manufacturer-operates-process.ProcessCatalogEntry",
-          "objectTypeApiName": "Manufacturer",
-          "status": "ACTIVE"
-        }
-      ],
-      "objectType": {
-        "aliases": [],
-        "apiName": "ProcessCatalogEntry",
-        "datasources": [],
-        "description": "A cataloged manufacturing process step with automation coverage metadata, used to plan production runs.",
-        "displayName": "Process Catalog Entry",
-        "icon": {
-          "color": "#2D72D2",
-          "name": "cube",
-          "type": "blueprint"
-        },
-        "pluralDisplayName": "",
-        "primaryKey": "entityId",
-        "properties": {
-          "automationCoverage": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "AutomationCoverage",
-            "rid": "ri.ProcessCatalogEntry.automationCoverage",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "catalogVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CatalogVersion",
-            "rid": "ri.ProcessCatalogEntry.catalogVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.ProcessCatalogEntry.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.ProcessCatalogEntry.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityId",
-            "rid": "ri.ProcessCatalogEntry.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "executionMode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExecutionMode",
-            "rid": "ri.ProcessCatalogEntry.executionMode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "governanceStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.ProcessCatalogEntry.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastModifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastModifiedAt",
-            "rid": "ri.ProcessCatalogEntry.lastModifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "processCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ProcessCode",
-            "rid": "ri.ProcessCatalogEntry.processCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "processName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ProcessName",
-            "rid": "ri.ProcessCatalogEntry.processName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.ProcessCatalogEntry.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.ProcessCatalogEntry.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          }
-        },
-        "rid": "ri.ProcessCatalogEntry",
-        "status": "ACTIVE",
-        "titleProperty": "entityId"
-      },
-      "sharedPropertyTypeMapping": {}
-    },
     "ProductionOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1660,19 +1878,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedOrders",
-          "cardinality": "MANY",
-          "displayName": "assignedOrders",
-          "linkTypeRid": "ri.ProductionOrder.order-assigned-to-manufacturer.Manufacturer",
+          "apiName": "manufacturingManufacturer",
+          "cardinality": "ONE",
+          "displayName": "manufacturingManufacturer",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.Manufacturer.manufactures-order.ProductionOrder",
           "objectTypeApiName": "Manufacturer",
           "status": "ACTIVE"
         },
         {
-          "apiName": "inspectionRecords",
-          "cardinality": "MANY",
-          "displayName": "inspectionRecords",
-          "linkTypeRid": "ri.ProductionOrder.order-has-inspection.QualityInspection",
+          "apiName": "inspectionRecord",
+          "cardinality": "ONE",
+          "displayName": "inspectionRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.QualityInspection.inspects-order.ProductionOrder",
           "objectTypeApiName": "QualityInspection",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "screeningRecord",
+          "cardinality": "ONE",
+          "displayName": "screeningRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ExportControlScreening.screens-order.ProductionOrder",
+          "objectTypeApiName": "ExportControlScreening",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "trackedOrder",
+          "cardinality": "ONE",
+          "displayName": "trackedOrder",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ProductionProgress.tracks-progress.ProductionOrder",
+          "objectTypeApiName": "ProductionProgress",
           "status": "ACTIVE"
         }
       ],
@@ -1680,7 +1918,7 @@
         "aliases": [],
         "apiName": "ProductionOrder",
         "datasources": [],
-        "description": "A manufacturing order placed through the Tsukuru actor for a specific product run, tracking lifecycle from creation to completion.",
+        "description": "A factory-direct order placed through the Tsukuru actor, tracking lifecycle from creation through fulfillment.",
         "displayName": "Production Order",
         "icon": {
           "color": "#2D72D2",
@@ -1690,6 +1928,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductionOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1750,6 +2000,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "exportControlled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExportControlled",
+            "rid": "ri.ProductionOrder.exportControlled",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1762,12 +2024,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderCode": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "OrderCode",
-            "rid": "ri.ProductionOrder.orderCode",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductionOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1780,6 +2042,18 @@
             },
             "displayName": "Quantity",
             "rid": "ri.ProductionOrder.quantity",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductionOrder.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1829,10 +2103,10 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "QualityInspection": {
+    "ProductionProgress": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1841,11 +2115,219 @@
       },
       "linkTypes": [
         {
-          "apiName": "parentOrder",
-          "cardinality": "ONE",
-          "displayName": "parentOrder",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ProductionOrder.order-has-inspection.QualityInspection",
+          "apiName": "progressRecords",
+          "cardinality": "MANY",
+          "displayName": "progressRecords",
+          "linkTypeRid": "ri.ProductionProgress.tracks-progress.ProductionOrder",
+          "objectTypeApiName": "ProductionOrder",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "ProductionProgress",
+        "datasources": [],
+        "description": "A milestone or progress report recorded against a production order, tracking manufacturing execution.",
+        "displayName": "Production Progress",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ProductionProgress.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completionPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompletionPercent",
+            "rid": "ri.ProductionProgress.completionPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.ProductionProgress.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.ProductionProgress.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ProductionProgress.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.ProductionProgress.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.ProductionProgress.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "milestone": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Milestone",
+            "rid": "ri.ProductionProgress.milestone",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ProductionProgress.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reportedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReportedAt",
+            "rid": "ri.ProductionProgress.reportedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ProductionProgress.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.ProductionProgress.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.ProductionProgress.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.ProductionProgress.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.ProductionProgress",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "QualityInspection": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "inspectedOrders",
+          "cardinality": "MANY",
+          "displayName": "inspectedOrders",
+          "linkTypeRid": "ri.QualityInspection.inspects-order.ProductionOrder",
           "objectTypeApiName": "ProductionOrder",
           "status": "ACTIVE"
         }
@@ -1864,6 +2346,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.QualityInspection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1882,18 +2376,6 @@
             },
             "displayName": "DefectCount",
             "rid": "ri.QualityInspection.defectCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "defectRate": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "DefectRate",
-            "rid": "ri.QualityInspection.defectRate",
             "status": {
               "type": "active"
             },
@@ -1960,24 +2442,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inspectionResult": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InspectionResult",
-            "rid": "ri.QualityInspection.inspectionResult",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.QualityInspection.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "inspectorId": {
+          "passed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Passed",
+            "rid": "ri.QualityInspection.passed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InspectorId",
-            "rid": "ri.QualityInspection.inspectorId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.QualityInspection.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "result": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Result",
+            "rid": "ri.QualityInspection.result",
             "status": {
               "type": "active"
             },
@@ -2015,186 +2521,62 @@
       },
       "sharedPropertyTypeMapping": {}
     },
-    "RunPackage": {
+    "gov.RepositoryAnchor": {
       "implementsInterfaces": [],
-      "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
-          "actionTypes": {},
-          "links": {},
-          "properties": {},
-          "propertiesV2": {}
-        }
-      },
+      "implementsInterfaces2": {},
       "linkTypes": [
         {
-          "apiName": "referencedProcesses",
+          "apiName": "tsukuruManufacturingOrchestrationGovernedRecords",
           "cardinality": "MANY",
-          "displayName": "referencedProcesses",
-          "linkTypeRid": "ri.RunPackage.run-package-references-process.ProcessCatalogEntry",
-          "objectTypeApiName": "ProcessCatalogEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "screeningRecords",
-          "cardinality": "MANY",
-          "displayName": "screeningRecords",
-          "linkTypeRid": "ri.RunPackage.run-package-screened-for-export.ExportControlScreening",
-          "objectTypeApiName": "ExportControlScreening",
+          "displayName": "tsukuruManufacturingOrchestrationGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsukuru-manufacturing-orchestration-to-repository-anchor.Manufacturer",
+          "objectTypeApiName": "Manufacturer",
           "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
-        "apiName": "RunPackage",
+        "apiName": "gov.RepositoryAnchor",
         "datasources": [],
-        "description": "A validated package of process steps, manufacturer assignments, and quality gates assembled for a production run.",
-        "displayName": "Run Package",
+        "displayName": "Repository Anchor",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entityId",
+        "primaryKey": "repoId",
         "properties": {
-          "createdAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "CreatedAt",
-            "rid": "ri.RunPackage.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "egressPermitted": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "EgressPermitted",
-            "rid": "ri.RunPackage.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entityId": {
+          "org": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntityId",
-            "rid": "ri.RunPackage.entityId",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "repoId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.RunPackage.executionMode",
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "governanceStatus": {
+          "verificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "GovernanceStatus",
-            "rid": "ri.RunPackage.governanceStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isValidated": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsValidated",
-            "rid": "ri.RunPackage.isValidated",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "packageVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PackageVersion",
-            "rid": "ri.RunPackage.packageVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "preparedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "PreparedAt",
-            "rid": "ri.RunPackage.preparedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "updatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "UpdatedAt",
-            "rid": "ri.RunPackage.updatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validatedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ValidatedAt",
-            "rid": "ri.RunPackage.validatedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationDigest": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ValidationDigest",
-            "rid": "ri.RunPackage.validationDigest",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "validationErrors": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ValidationErrors",
-            "rid": "ri.RunPackage.validationErrors",
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2202,59 +2584,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.RunPackage",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "entityId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsukuruManufacturingOrchestrationDomainItems",
+          "cardinality": "MANY",
+          "displayName": "tsukuruManufacturingOrchestrationDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsukuru-manufacturing-orchestration-to-canonical-parent.Manufacturer",
+          "objectTypeApiName": "Manufacturer",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiTsukuruAozora",
-    "description": "Ontology for the Tsukuru factory-direct ordering actor, covering production orders, manufacturers, quality inspections, process catalogs, and export-control screening within the Kotoba marketplace eco",
-    "displayName": "Tsukuru Manufacturing Ontology",
+    "description": "Ontology for the Tsukuru factory-direct ordering actor, covering manufacturer registration, production order lifecycle, quality inspection, export control screening, and factory registry management.",
+    "displayName": "Tsukuru Manufacturing Orchestration",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsukuru-aozora-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

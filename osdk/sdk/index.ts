@@ -1,10 +1,10 @@
 export {
   createProductionOrder,
   registerManufacturer,
+  reportProductionMilestone,
   screenExportControl,
   submitQualityInspection,
   updateOrderStatus,
-  validateRunPackage,
 } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
@@ -13,11 +13,13 @@ export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
   ExportControlScreening,
+  Factory,
+  RepositoryAnchor,
   Manufacturer,
-  ProcessCatalogEntry,
+  SekaiShushuDomain,
   ProductionOrder,
+  ProductionProgress,
   QualityInspection,
-  RunPackage,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/tsukuru-manufacturing-ontology-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/tsukuru-manufacturing-orchestration-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.cloud-itonami-app-itonami-tsukuru-aozora-v1';
 /**
