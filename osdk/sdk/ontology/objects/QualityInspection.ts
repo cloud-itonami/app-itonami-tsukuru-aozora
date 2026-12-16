@@ -17,24 +17,32 @@ import type {
 
 export namespace QualityInspection {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'defectCount'
-    | 'defectRate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'inspectedAt'
-    | 'inspectionResult'
-    | 'inspectorId'
+    | 'ontologyVerificationState'
+    | 'passed'
+    | 'repositoryAnchorId'
+    | 'result'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parentOrder: $SingleLinkAccessor<ProductionOrder>;
+    readonly inspectedOrders: ProductionOrder.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,12 +55,6 @@ export namespace QualityInspection {
      *   display name: 'DefectCount'
      */
     readonly defectCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DefectRate'
-     */
-    readonly defectRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +88,27 @@ export namespace QualityInspection {
     /**
      *   property status: active
      *
-     *   display name: 'InspectionResult'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly inspectionResult: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'InspectorId'
+     *   display name: 'Passed'
      */
-    readonly inspectorId: $PropType['string'] | undefined;
+    readonly passed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Result'
+     */
+    readonly result: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,18 +160,24 @@ export interface QualityInspection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parentOrder: $ObjectMetadata.Link<ProductionOrder, false>;
+      inspectedOrders: $ObjectMetadata.Link<ProductionOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,12 +190,6 @@ export interface QualityInspection extends $ObjectTypeDefinition {
        *   display name: 'DefectCount'
        */
       defectCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DefectRate'
-       */
-      defectRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +223,27 @@ export interface QualityInspection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InspectionResult'
+       *   display name: 'OntologyVerificationState'
        */
-      inspectionResult: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'InspectorId'
+       *   display name: 'Passed'
        */
-      inspectorId: $PropertyDef<'string', 'nullable', 'single'>;
+      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Result'
+       */
+      result: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

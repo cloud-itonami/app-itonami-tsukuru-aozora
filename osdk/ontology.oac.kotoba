@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.tsukurumanufacturingontology.ontology
+(ontology cloud.itonami.tsukurumanufacturingorchestration.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-tsukuru-aozora")
-  (:iri-base "https://itonami.cloud/ns/tsukuru-manufacturing-ontology#")
+  (:iri-base "https://itonami.cloud/ns/tsukuru-manufacturing-orchestration#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :tsukuru-manufacturing-ontology/ProductionOrder
+  (class :tsukuru-manufacturing-orchestration/Manufacturer
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/orderCode :tsukuru-manufacturing-ontology/status :tsukuru-manufacturing-ontology/quantity :tsukuru-manufacturing-ontology/estimatedLeadTimeDays])
-    (:invariant "A ProductionOrder may only transition from 'created' to 'in-progress', from 'in-progress' to 'completed' or 'cancelled', and no other transi")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/displayName :tsukuru-manufacturing-orchestration/registrationDate :tsukuru-manufacturing-orchestration/active :tsukuru-manufacturing-orchestration/capacityUnits :tsukuru-manufacturing-orchestration/certificationLevel])
+    (:invariant "An order may only transition through defined states: created -> in-progress -> quality-check -> fulfilled | cancelled. No backward transitio")
+    (:meaning "State machine governing production order transitions from creation through fulfillment or cancellation."))
 
-  (class :tsukuru-manufacturing-ontology/Manufacturer
+  (class :tsukuru-manufacturing-orchestration/ProductionOrder
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/manufacturerName :tsukuru-manufacturing-ontology/countryCode :tsukuru-manufacturing-ontology/certificationLevel :tsukuru-manufacturing-ontology/activeCapacity :tsukuru-manufacturing-ontology/registeredAt])
-    (:invariant "A RunPackage must have a completed ExportControlScreening with result 'cleared' before it can be assigned to a Manufacturer for production.")
-    (:meaning "invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/status :tsukuru-manufacturing-orchestration/quantity :tsukuru-manufacturing-orchestration/estimatedLeadTimeDays :tsukuru-manufacturing-orchestration/exportControlled])
+    (:invariant "A production order with exportControlled=true must have a passing ExportControlScreening record before status can advance to fulfilled.")
+    (:meaning "Pre-condition gate that blocks order fulfillment when export control screening has not passed."))
 
-  (class :tsukuru-manufacturing-ontology/QualityInspection
+  (class :tsukuru-manufacturing-orchestration/QualityInspection
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/inspectionResult :tsukuru-manufacturing-ontology/defectCount :tsukuru-manufacturing-ontology/defectRate :tsukuru-manufacturing-ontology/inspectedAt :tsukuru-manufacturing-ontology/inspectorId])
-    (:invariant "A ProductionOrder cannot be marked 'completed' unless all associated QualityInspection records have result 'pass' or 'conditional-pass'.")
-    (:meaning "invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/result :tsukuru-manufacturing-orchestration/defectCount :tsukuru-manufacturing-orchestration/inspectedAt :tsukuru-manufacturing-orchestration/passed])
+    (:invariant "The count of active (non-cancelled, non-fulfilled) ProductionOrders linked to a Manufacturer must not exceed that manufacturer's capacityUni")
+    (:meaning "Enforces that no manufacturer receives more concurrent orders than its registered capacity."))
 
-  (class :tsukuru-manufacturing-ontology/ProcessCatalogEntry
+  (class :tsukuru-manufacturing-orchestration/Factory
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/processCode :tsukuru-manufacturing-ontology/processName :tsukuru-manufacturing-ontology/automationCoverage :tsukuru-manufacturing-ontology/catalogVersion :tsukuru-manufacturing-ontology/lastModifiedAt])
-    (:invariant "A RunPackage is only valid (isValidated=true) when validationErrors equals zero and all referenced ProcessCatalogEntry entries have automati")
-    (:meaning "governor"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/locationCode :tsukuru-manufacturing-orchestration/registeredAt :tsukuru-manufacturing-orchestration/operational :tsukuru-manufacturing-orchestration/automationCoverage])
+    (:invariant "A ProductionOrder cannot be in-progress if its linked Manufacturer has no Factory with operational=true.")
+    (:meaning "Ensures production orders are only assigned to operational factories."))
 
-  (class :tsukuru-manufacturing-ontology/ExportControlScreening
+  (class :tsukuru-manufacturing-orchestration/ExportControlScreening
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/screeningResult :tsukuru-manufacturing-ontology/hsCode :tsukuru-manufacturing-ontology/screenedAt :tsukuru-manufacturing-ontology/isDenied])
-    (:invariant "The sum of quantity across all active ProductionOrders assigned to a Manufacturer must not exceed that Manufacturer's activeCapacity.")
-    (:meaning "invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/screeningResult :tsukuru-manufacturing-orchestration/screenedAt :tsukuru-manufacturing-orchestration/hsClassificationCode])
+    (:invariant "Once a QualityInspection record has inspectedAt set, its result, defectCount, and passed fields must not be modified.")
+    (:meaning "Guarantees that quality inspection results are immutable once submitted."))
 
-  (class :tsukuru-manufacturing-ontology/RunPackage
+  (class :tsukuru-manufacturing-orchestration/ProductionProgress
     (:extends [:kotoba/Resource])
-    (:implements [:tsukuru-manufacturing-ontology/DomainGovernedArtifact])
-    (:primary-key :tsukuru-manufacturing-ontology/entityId)
-    (:required [:tsukuru-manufacturing-ontology/entityId :tsukuru-manufacturing-ontology/packageVersion :tsukuru-manufacturing-ontology/isValidated :tsukuru-manufacturing-ontology/validationErrors :tsukuru-manufacturing-ontology/preparedAt :tsukuru-manufacturing-ontology/validatedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :tsukuru-manufacturing-orchestration/entityId)
+    (:required [:tsukuru-manufacturing-orchestration/entityId :tsukuru-manufacturing-orchestration/milestone :tsukuru-manufacturing-orchestration/reportedAt :tsukuru-manufacturing-orchestration/completionPercent :tsukuru-manufacturing-orchestration/verified])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A validated package of process steps, manufacturer assignments, and quality gates assembled for a production run."))
+    (:meaning "A milestone or progress report recorded against a production order, tracking manufacturing execution."))
 
-  (relation :tsukuru-manufacturing-ontology/orderAssignedToManufacturer
-    (:from :tsukuru-manufacturing-ontology/ProductionOrder)
-    (:to :tsukuru-manufacturing-ontology/Manufacturer)
-    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+  (relation :tsukuru-manufacturing-orchestration/manufacturesOrder
+    (:from :tsukuru-manufacturing-orchestration/Manufacturer)
+    (:to :tsukuru-manufacturing-orchestration/ProductionOrder)
+    (:foreign-key :tsukuru-manufacturing-orchestration/entityId))
 
-  (relation :tsukuru-manufacturing-ontology/orderHasInspection
-    (:from :tsukuru-manufacturing-ontology/ProductionOrder)
-    (:to :tsukuru-manufacturing-ontology/QualityInspection)
-    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+  (relation :tsukuru-manufacturing-orchestration/inspectsOrder
+    (:from :tsukuru-manufacturing-orchestration/QualityInspection)
+    (:to :tsukuru-manufacturing-orchestration/ProductionOrder)
+    (:foreign-key :tsukuru-manufacturing-orchestration/entityId))
 
-  (relation :tsukuru-manufacturing-ontology/runPackageReferencesProcess
-    (:from :tsukuru-manufacturing-ontology/RunPackage)
-    (:to :tsukuru-manufacturing-ontology/ProcessCatalogEntry)
-    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+  (relation :tsukuru-manufacturing-orchestration/operatesFactory
+    (:from :tsukuru-manufacturing-orchestration/Manufacturer)
+    (:to :tsukuru-manufacturing-orchestration/Factory)
+    (:foreign-key :tsukuru-manufacturing-orchestration/entityId))
 
-  (relation :tsukuru-manufacturing-ontology/runPackageScreenedForExport
-    (:from :tsukuru-manufacturing-ontology/RunPackage)
-    (:to :tsukuru-manufacturing-ontology/ExportControlScreening)
-    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+  (relation :tsukuru-manufacturing-orchestration/screensOrder
+    (:from :tsukuru-manufacturing-orchestration/ExportControlScreening)
+    (:to :tsukuru-manufacturing-orchestration/ProductionOrder)
+    (:foreign-key :tsukuru-manufacturing-orchestration/entityId))
 
-  (relation :tsukuru-manufacturing-ontology/manufacturerOperatesProcess
-    (:from :tsukuru-manufacturing-ontology/Manufacturer)
-    (:to :tsukuru-manufacturing-ontology/ProcessCatalogEntry)
-    (:foreign-key :tsukuru-manufacturing-ontology/entityId))
+  (relation :tsukuru-manufacturing-orchestration/tracksProgress
+    (:from :tsukuru-manufacturing-orchestration/ProductionProgress)
+    (:to :tsukuru-manufacturing-orchestration/ProductionOrder)
+    (:foreign-key :tsukuru-manufacturing-orchestration/entityId))
 
-  (action :tsukuru-manufacturing-ontology/create-production-order
-    (:target :tsukuru-manufacturing-ontology/ProductionOrder)
+  (cross-relation :tsukuru-manufacturing-orchestration/tsukuruManufacturingOrchestrationToRepositoryAnchor
+    (:from :tsukuru-manufacturing-orchestration/Manufacturer)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :tsukuru-manufacturing-orchestration/repositoryAnchorId))
+
+  (cross-relation :tsukuru-manufacturing-orchestration/tsukuruManufacturingOrchestrationToCanonicalParent
+    (:from :tsukuru-manufacturing-orchestration/Manufacturer)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :tsukuru-manufacturing-orchestration/canonicalTargetId))
+
+  (action :tsukuru-manufacturing-orchestration/register-manufacturer
+    (:target :tsukuru-manufacturing-orchestration/Manufacturer)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a new production order with initial status 'created', assigns quantity and estimated lead time, and records the creation timestamp."))
+    (:meaning "Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration."))
 
-  (action :tsukuru-manufacturing-ontology/update-order-status
-    (:target :tsukuru-manufacturing-ontology/ProductionOrder)
+  (action :tsukuru-manufacturing-orchestration/create-production-order
+    (:target :tsukuru-manufacturing-orchestration/ProductionOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Transitions a production order to a new lifecycle status (in-progress, completed, or cancelled) and updates the modification timestamp."))
+    (:meaning "Creates a new factory-direct production order, estimating lead time and determining export control requirements."))
 
-  (action :tsukuru-manufacturing-ontology/submit-quality-inspection
-    (:target :tsukuru-manufacturing-ontology/QualityInspection)
+  (action :tsukuru-manufacturing-orchestration/update-order-status
+    (:target :tsukuru-manufacturing-orchestration/ProductionOrder)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate."))
+    (:meaning "Transitions a production order to a new lifecycle status, enforcing valid state machine transitions."))
 
-  (action :tsukuru-manufacturing-ontology/validate-run-package
-    (:target :tsukuru-manufacturing-ontology/RunPackage)
+  (action :tsukuru-manufacturing-orchestration/submit-quality-inspection
+    (:target :tsukuru-manufacturing-orchestration/QualityInspection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Runs validation checks on a prepared run package, updating the isValidated flag and recording any validation errors found."))
+    (:meaning "Records a quality inspection result against a production order, capturing defect counts and pass/fail determination."))
 
-  (action :tsukuru-manufacturing-ontology/screen-export-control
-    (:target :tsukuru-manufacturing-ontology/ExportControlScreening)
+  (action :tsukuru-manufacturing-orchestration/screen-export-control
+    (:target :tsukuru-manufacturing-orchestration/ExportControlScreening)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result."))
+    (:meaning "Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications."))
 
-  (action :tsukuru-manufacturing-ontology/register-manufacturer
-    (:target :tsukuru-manufacturing-ontology/Manufacturer)
+  (action :tsukuru-manufacturing-orchestration/report-production-milestone
+    (:target :tsukuru-manufacturing-orchestration/ProductionProgress)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity."))
+    (:meaning "Reports a manufacturing milestone against an active production order, updating completion tracking."))
 
 )

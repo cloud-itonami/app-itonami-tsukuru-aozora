@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ProductionOrder } from './ProductionOrder.js';
-import type { ProcessCatalogEntry } from './ProcessCatalogEntry.js';
+import type { Factory } from './Factory.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +20,48 @@ import type {
 
 export namespace Manufacturer {
   export type PropertyKeys =
-    | 'activeCapacity'
+    | 'active'
+    | 'canonicalTargetId'
+    | 'capacityUnits'
     | 'certificationLevel'
-    | 'countryCode'
     | 'createdAt'
+    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'manufacturerName'
-    | 'registeredAt'
+    | 'ontologyVerificationState'
+    | 'registrationDate'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly operatedProcesses: ProcessCatalogEntry.ObjectSet;
-    readonly orderRecords: $SingleLinkAccessor<ProductionOrder>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly factories: Factory.ObjectSet;
+    readonly productionOrders: ProductionOrder.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveCapacity'
+     *   display name: 'Active'
      */
-    readonly activeCapacity: $PropType['integer'] | undefined;
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityUnits'
+     */
+    readonly capacityUnits: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +71,15 @@ export namespace Manufacturer {
     /**
      *   property status: active
      *
-     *   display name: 'CountryCode'
-     */
-    readonly countryCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DisplayName'
+     */
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +107,21 @@ export namespace Manufacturer {
     /**
      *   property status: active
      *
-     *   display name: 'ManufacturerName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manufacturerName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'RegistrationDate'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly registrationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +164,7 @@ export interface Manufacturer extends $ObjectTypeDefinition {
     strictProps: Manufacturer.StrictProps;
     requiredProps: 'entityId';
     apiName: 'Manufacturer';
-    description: 'A registered manufacturing entity in the Tsukuru marketplace, capable of producing cataloged products.';
+    description: 'A registered manufacturing entity in the Tsukuru marketplace, identified by a DID and capable of fulfilling production orders.';
     displayName: 'Manufacturer';
     icon: {
       type: 'blueprint';
@@ -148,14 +173,16 @@ export interface Manufacturer extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatedProcesses: $ObjectMetadata.Link<ProcessCatalogEntry, true>;
-      orderRecords: $ObjectMetadata.Link<ProductionOrder, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      factories: $ObjectMetadata.Link<Factory, true>;
+      productionOrders: $ObjectMetadata.Link<ProductionOrder, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +191,21 @@ export interface Manufacturer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveCapacity'
+       *   display name: 'Active'
        */
-      activeCapacity: $PropertyDef<'integer', 'nullable', 'single'>;
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityUnits'
+       */
+      capacityUnits: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,15 +215,15 @@ export interface Manufacturer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CountryCode'
-       */
-      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DisplayName'
+       */
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +251,21 @@ export interface Manufacturer extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ManufacturerName'
+       *   display name: 'OntologyVerificationState'
        */
-      manufacturerName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'RegistrationDate'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

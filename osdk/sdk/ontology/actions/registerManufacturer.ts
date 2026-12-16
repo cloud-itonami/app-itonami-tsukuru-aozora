@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerManufacturer {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activeCapacity: {
-      displayName: 'ActiveCapacity';
+    active: {
+      displayName: 'Active';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capacityUnits: {
+      displayName: 'CapacityUnits';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -20,13 +32,7 @@ export namespace registerManufacturer {
     certificationLevel: {
       displayName: 'CertificationLevel';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    countryCode: {
-      displayName: 'CountryCode';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -34,6 +40,12 @@ export namespace registerManufacturer {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    displayName: {
+      displayName: 'DisplayName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -59,17 +71,23 @@ export namespace registerManufacturer {
       nullable: false;
       type: 'string';
     };
-    manufacturerName: {
-      displayName: 'ManufacturerName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    registrationDate: {
+      displayName: 'RegistrationDate';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +104,20 @@ export namespace registerManufacturer {
   };
 
   /**
-   * Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.
+   * Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.
    */
   export interface Params {
-    readonly activeCapacity?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly active: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly certificationLevel: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly countryCode: ActionParam.PrimitiveType<'string'>;
+    readonly capacityUnits?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly certificationLevel?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,9 +127,11 @@ export namespace registerManufacturer {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly manufacturerName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly registrationDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerManufacturer {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.
+     * Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerManufacturer.Params,
@@ -132,29 +156,32 @@ export namespace registerManufacturer {
 }
 
 /**
- * Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.
+ * Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [activeCapacity]
- * @param {ActionParam.PrimitiveType<"string">} certificationLevel
- * @param {ActionParam.PrimitiveType<"string">} countryCode
+ * @param {ActionParam.PrimitiveType<"boolean">} active
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [capacityUnits]
+ * @param {ActionParam.PrimitiveType<"string">} [certificationLevel]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} manufacturerName
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} registrationDate
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerManufacturer extends ActionDefinition<registerManufacturer.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerManufacturer';
-    description: 'Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.';
+    description: 'Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.';
     displayName: 'Register Manufacturer';
     modifiedEntities: {
       Manufacturer: {

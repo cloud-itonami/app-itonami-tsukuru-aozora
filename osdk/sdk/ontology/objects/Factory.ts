@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ProcessCatalogEntry } from './ProcessCatalogEntry.js';
-import type { ExportControlScreening } from './ExportControlScreening.js';
+import type { Manufacturer } from './Manufacturer.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,27 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RunPackage {
+export namespace Factory {
   export type PropertyKeys =
+    | 'automationCoverage'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isValidated'
-    | 'packageVersion'
-    | 'preparedAt'
+    | 'locationCode'
+    | 'ontologyVerificationState'
+    | 'operational'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validatedAt'
-    | 'validationDigest'
-    | 'validationErrors';
+    | 'validationDigest';
 
   export interface Links {
-    readonly referencedProcesses: ProcessCatalogEntry.ObjectSet;
-    readonly screeningRecords: ExportControlScreening.ObjectSet;
+    readonly operatingManufacturer: $SingleLinkAccessor<Manufacturer>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AutomationCoverage'
+     */
+    readonly automationCoverage: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,21 +82,33 @@ export namespace RunPackage {
     /**
      *   property status: active
      *
-     *   display name: 'IsValidated'
+     *   display name: 'LocationCode'
      */
-    readonly isValidated: $PropType['boolean'] | undefined;
+    readonly locationCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PackageVersion'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly packageVersion: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PreparedAt'
+     *   display name: 'Operational'
      */
-    readonly preparedAt: $PropType['timestamp'] | undefined;
+    readonly operational: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,53 +118,41 @@ export namespace RunPackage {
     /**
      *   property status: active
      *
-     *   display name: 'ValidatedAt'
-     */
-    readonly validatedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ValidationErrors'
-     */
-    readonly validationErrors: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RunPackage, RunPackage.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Factory, Factory.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RunPackage.Props = keyof RunPackage.Props,
-  > = $Osdk.Instance<RunPackage, OPTIONS, K>;
+    K extends keyof Factory.Props = keyof Factory.Props,
+  > = $Osdk.Instance<Factory, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RunPackage.Props = keyof RunPackage.Props,
+    K extends keyof Factory.Props = keyof Factory.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RunPackage extends $ObjectTypeDefinition {
+export interface Factory extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RunPackage';
+  apiName: 'Factory';
   primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RunPackage.ObjectSet;
-    props: RunPackage.Props;
-    linksType: RunPackage.Links;
-    strictProps: RunPackage.StrictProps;
+    objectSet: Factory.ObjectSet;
+    props: Factory.Props;
+    linksType: Factory.Links;
+    strictProps: Factory.StrictProps;
     requiredProps: 'entityId';
-    apiName: 'RunPackage';
-    description: 'A validated package of process steps, manufacturer assignments, and quality gates assembled for a production run.';
-    displayName: 'Run Package';
+    apiName: 'Factory';
+    description: 'A physical manufacturing facility registered in the factory registry, associated with one or more manufacturers.';
+    displayName: 'Factory';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,19 +160,30 @@ export interface RunPackage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedProcesses: $ObjectMetadata.Link<ProcessCatalogEntry, true>;
-      screeningRecords: $ObjectMetadata.Link<ExportControlScreening, true>;
+      operatingManufacturer: $ObjectMetadata.Link<Manufacturer, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AutomationCoverage'
+       */
+      automationCoverage: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,21 +217,33 @@ export interface RunPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsValidated'
+       *   display name: 'LocationCode'
        */
-      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      locationCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PackageVersion'
+       *   display name: 'OntologyVerificationState'
        */
-      packageVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PreparedAt'
+       *   display name: 'Operational'
        */
-      preparedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      operational: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,23 +253,11 @@ export interface RunPackage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValidatedAt'
-       */
-      validatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ValidationErrors'
-       */
-      validationErrors: $PropertyDef<'integer', 'nullable', 'single'>;
     };
-    rid: 'ri.RunPackage';
+    rid: 'ri.Factory';
     status: 'ACTIVE';
     titleProperty: 'entityId';
     type: 'object';
@@ -242,13 +265,13 @@ export interface RunPackage extends $ObjectTypeDefinition {
   };
 }
 
-export const RunPackage = {
+export const Factory = {
   type: 'object',
-  apiName: 'RunPackage',
+  apiName: 'Factory',
   osdkMetadata: $osdkMetadata,
   primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RunPackage',
+    rid: 'ri.Factory',
   },
-} satisfies RunPackage & { internalDoNotUseMetadata: { rid: string } } as RunPackage;
+} satisfies Factory & { internalDoNotUseMetadata: { rid: string } } as Factory;

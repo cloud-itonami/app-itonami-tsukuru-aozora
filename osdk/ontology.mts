@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,97 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-tsukuru-aozora under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objProductionOrder = defineObject({
-  apiName: "ProductionOrder",
-  displayName: "Production Order",
-  pluralDisplayName: "Production Orders",
-  description: "A manufacturing order placed through the Tsukuru actor for a specific product run, tracking lifecycle from creation to completion.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    orderCode: str(),
-    status: str(),
-    quantity: int(),
-    estimatedLeadTimeDays: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objManufacturer = defineObject({
   apiName: "Manufacturer",
   displayName: "Manufacturer",
   pluralDisplayName: "Manufacturers",
-  description: "A registered manufacturing entity in the Tsukuru marketplace, capable of producing cataloged products.",
+  description: "A registered manufacturing entity in the Tsukuru marketplace, identified by a DID and capable of fulfilling production orders.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manufacturerName: str(),
-    countryCode: str(),
+    displayName: str(),
+    registrationDate: ts(),
+    active: bool(),
+    capacityUnits: int(),
     certificationLevel: str(),
-    activeCapacity: int(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objProductionOrder = defineObject({
+  apiName: "ProductionOrder",
+  displayName: "Production Order",
+  pluralDisplayName: "Production Orders",
+  description: "A factory-direct order placed through the Tsukuru actor, tracking lifecycle from creation through fulfillment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    status: str(),
+    quantity: int(),
+    estimatedLeadTimeDays: int(),
+    exportControlled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -137,39 +187,43 @@ export const objQualityInspection = defineObject({
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    inspectionResult: str(),
+    result: str(),
     defectCount: int(),
-    defectRate: dbl(),
     inspectedAt: ts(),
-    inspectorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    passed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objProcessCatalogEntry = defineObject({
-  apiName: "ProcessCatalogEntry",
-  displayName: "Process Catalog Entry",
-  pluralDisplayName: "Process Catalog Entrys",
-  description: "A cataloged manufacturing process step with automation coverage metadata, used to plan production runs.",
+export const objFactory = defineObject({
+  apiName: "Factory",
+  displayName: "Factory",
+  pluralDisplayName: "Factorys",
+  description: "A physical manufacturing facility registered in the factory registry, associated with one or more manufacturers.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    processCode: str(),
-    processName: str(),
+    locationCode: str(),
+    registeredAt: ts(),
+    operational: bool(),
     automationCoverage: dbl(),
-    catalogVersion: str(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,175 +233,244 @@ export const objExportControlScreening = defineObject({
   apiName: "ExportControlScreening",
   displayName: "Export Control Screening",
   pluralDisplayName: "Export Control Screenings",
-  description: "An export-control screening record that determines whether a production order or component is subject to trade restrictions.",
+  description: "An export control screening record that determines whether a production order or manufacturer is permitted for international trade.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     screeningResult: str(),
-    hsCode: str(),
     screenedAt: ts(),
-    isDenied: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    hsClassificationCode: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRunPackage = defineObject({
-  apiName: "RunPackage",
-  displayName: "Run Package",
-  pluralDisplayName: "Run Packages",
-  description: "A validated package of process steps, manufacturer assignments, and quality gates assembled for a production run.",
+export const objProductionProgress = defineObject({
+  apiName: "ProductionProgress",
+  displayName: "Production Progress",
+  pluralDisplayName: "Production Progresses",
+  description: "A milestone or progress report recorded against a production order, tracking manufacturing execution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    packageVersion: str(),
-    isValidated: bool(),
-    validationErrors: int(),
-    preparedAt: ts(),
-    validatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    milestone: str(),
+    reportedAt: ts(),
+    completionPercent: dbl(),
+    verified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkOrderAssignedToManufacturer = defineLink({
-  apiName: "orderAssignedToManufacturer",
+export const linkManufacturesOrder = defineLink({
+  apiName: "manufacturesOrder",
   one: {
-    object: objProductionOrder,
+    object: objManufacturer,
     metadata: {
-      apiName: "assignedOrders",
-      displayName: "assignedOrders",
-      pluralDisplayName: "assignedOrders",
+      apiName: "productionOrders",
+      displayName: "productionOrders",
+      pluralDisplayName: "productionOrders",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objManufacturer,
+    object: objProductionOrder,
     metadata: {
-      apiName: "orderRecords",
-      displayName: "orderRecords",
-      pluralDisplayName: "orderRecords",
+      apiName: "manufacturingManufacturer",
+      displayName: "manufacturingManufacturer",
+      pluralDisplayName: "manufacturingManufacturer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOrderHasInspection = defineLink({
-  apiName: "orderHasInspection",
+export const linkInspectsOrder = defineLink({
+  apiName: "inspectsOrder",
   one: {
-    object: objProductionOrder,
-    metadata: {
-      apiName: "inspectionRecords",
-      displayName: "inspectionRecords",
-      pluralDisplayName: "inspectionRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objQualityInspection,
     metadata: {
-      apiName: "parentOrder",
-      displayName: "parentOrder",
-      pluralDisplayName: "parentOrder",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRunPackageReferencesProcess = defineLink({
-  apiName: "runPackageReferencesProcess",
-  one: {
-    object: objRunPackage,
-    metadata: {
-      apiName: "referencedProcesses",
-      displayName: "referencedProcesses",
-      pluralDisplayName: "referencedProcesses",
+      apiName: "inspectedOrders",
+      displayName: "inspectedOrders",
+      pluralDisplayName: "inspectedOrders",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProcessCatalogEntry,
+    object: objProductionOrder,
     metadata: {
-      apiName: "referencingPackages",
-      displayName: "referencingPackages",
-      pluralDisplayName: "referencingPackages",
+      apiName: "inspectionRecord",
+      displayName: "inspectionRecord",
+      pluralDisplayName: "inspectionRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunPackageScreenedForExport = defineLink({
-  apiName: "runPackageScreenedForExport",
-  one: {
-    object: objRunPackage,
-    metadata: {
-      apiName: "screeningRecords",
-      displayName: "screeningRecords",
-      pluralDisplayName: "screeningRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objExportControlScreening,
-    metadata: {
-      apiName: "parentPackage",
-      displayName: "parentPackage",
-      pluralDisplayName: "parentPackage",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkManufacturerOperatesProcess = defineLink({
-  apiName: "manufacturerOperatesProcess",
+export const linkOperatesFactory = defineLink({
+  apiName: "operatesFactory",
   one: {
     object: objManufacturer,
     metadata: {
-      apiName: "operatedProcesses",
-      displayName: "operatedProcesses",
-      pluralDisplayName: "operatedProcesses",
+      apiName: "factories",
+      displayName: "factories",
+      pluralDisplayName: "factories",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objProcessCatalogEntry,
+    object: objFactory,
     metadata: {
-      apiName: "operatingManufacturers",
-      displayName: "operatingManufacturers",
-      pluralDisplayName: "operatingManufacturers",
+      apiName: "operatingManufacturer",
+      displayName: "operatingManufacturer",
+      pluralDisplayName: "operatingManufacturer",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkScreensOrder = defineLink({
+  apiName: "screensOrder",
+  one: {
+    object: objExportControlScreening,
+    metadata: {
+      apiName: "screenedOrders",
+      displayName: "screenedOrders",
+      pluralDisplayName: "screenedOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductionOrder,
+    metadata: {
+      apiName: "screeningRecord",
+      displayName: "screeningRecord",
+      pluralDisplayName: "screeningRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkTracksProgress = defineLink({
+  apiName: "tracksProgress",
+  one: {
+    object: objProductionProgress,
+    metadata: {
+      apiName: "progressRecords",
+      displayName: "progressRecords",
+      pluralDisplayName: "progressRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProductionOrder,
+    metadata: {
+      apiName: "trackedOrder",
+      displayName: "trackedOrder",
+      pluralDisplayName: "trackedOrder",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "tsukuruManufacturingOrchestrationToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "tsukuruManufacturingOrchestrationGovernedRecords",
+      displayName: "tsukuruManufacturingOrchestrationGovernedRecords",
+      pluralDisplayName: "tsukuruManufacturingOrchestrationGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objManufacturer,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "tsukuruManufacturingOrchestrationToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "tsukuruManufacturingOrchestrationDomainItems",
+      displayName: "tsukuruManufacturingOrchestrationDomainItems",
+      pluralDisplayName: "tsukuruManufacturingOrchestrationDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objManufacturer,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterManufacturer = defineCreateObjectAction({
+  objectType: objManufacturer,
+  apiName: "register-manufacturer",
+  displayName: "Register Manufacturer",
+  description: "Registers a new manufacturer entity in the Tsukuru marketplace registry with DID-based identity and initial capacity configuration.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    displayName: reqStr(),
+    registrationDate: reqTs(),
+    active: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionCreateProductionOrder = defineCreateObjectAction({
   objectType: objProductionOrder,
   apiName: "create-production-order",
   displayName: "Create Production Order",
-  description: "Creates a new production order with initial status 'created', assigns quantity and estimated lead time, and records the creation timestamp.",
+  description: "Creates a new factory-direct production order, estimating lead time and determining export control requirements.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderCode: reqStr(),
     status: reqStr(),
     quantity: reqInt(),
+    estimatedLeadTimeDays: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -360,13 +483,13 @@ export const actionUpdateOrderStatus = defineCreateObjectAction({
   objectType: objProductionOrder,
   apiName: "update-order-status",
   displayName: "Update Order Status",
-  description: "Transitions a production order to a new lifecycle status (in-progress, completed, or cancelled) and updates the modification timestamp.",
+  description: "Transitions a production order to a new lifecycle status, enforcing valid state machine transitions.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    orderCode: reqStr(),
     status: reqStr(),
     quantity: reqInt(),
+    estimatedLeadTimeDays: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -379,32 +502,13 @@ export const actionSubmitQualityInspection = defineCreateObjectAction({
   objectType: objQualityInspection,
   apiName: "submit-quality-inspection",
   displayName: "Submit Quality Inspection",
-  description: "Records a quality inspection result against a production order, capturing pass/fail outcome, defect count, and defect rate.",
+  description: "Records a quality inspection result against a production order, capturing defect counts and pass/fail determination.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    inspectionResult: reqStr(),
+    result: reqStr(),
     defectCount: reqInt(),
-    defectRate: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateRunPackage = defineCreateObjectAction({
-  objectType: objRunPackage,
-  apiName: "validate-run-package",
-  displayName: "Validate Run Package",
-  description: "Runs validation checks on a prepared run package, updating the isValidated flag and recording any validation errors found.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    packageVersion: reqStr(),
-    isValidated: reqBool(),
-    validationErrors: reqInt(),
+    inspectedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -417,13 +521,13 @@ export const actionScreenExportControl = defineCreateObjectAction({
   objectType: objExportControlScreening,
   apiName: "screen-export-control",
   displayName: "Screen Export Control",
-  description: "Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.",
+  description: "Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     screeningResult: reqStr(),
-    hsCode: reqStr(),
     screenedAt: reqTs(),
+    hsClassificationCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -432,17 +536,17 @@ export const actionScreenExportControl = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterManufacturer = defineCreateObjectAction({
-  objectType: objManufacturer,
-  apiName: "register-manufacturer",
-  displayName: "Register Manufacturer",
-  description: "Registers a new manufacturing entity in the marketplace with its name, country, certification level, and initial capacity.",
+export const actionReportProductionMilestone = defineCreateObjectAction({
+  objectType: objProductionProgress,
+  apiName: "report-production-milestone",
+  displayName: "Report Production Milestone",
+  description: "Reports a manufacturing milestone against an active production order, updating completion tracking.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    manufacturerName: reqStr(),
-    countryCode: reqStr(),
-    certificationLevel: reqStr(),
+    milestone: reqStr(),
+    reportedAt: reqTs(),
+    completionPercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

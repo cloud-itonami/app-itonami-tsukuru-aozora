@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace screenExportControl {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +47,23 @@ export namespace screenExportControl {
       nullable: false;
       type: 'string';
     };
-    hsCode: {
-      displayName: 'HsCode';
+    hsClassificationCode: {
+      displayName: 'HsClassificationCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isDenied: {
-      displayName: 'IsDenied';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     screenedAt: {
       displayName: 'ScreenedAt';
@@ -80,9 +92,11 @@ export namespace screenExportControl {
   };
 
   /**
-   * Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.
+   * Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,9 +107,11 @@ export namespace screenExportControl {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hsCode: ActionParam.PrimitiveType<'string'>;
+    readonly hsClassificationCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDenied?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly screenedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,7 +125,7 @@ export namespace screenExportControl {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.
+     * Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: screenExportControl.Params,
@@ -124,19 +140,21 @@ export namespace screenExportControl {
 }
 
 /**
- * Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.
+ * Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} hsCode
- * @param {ActionParam.PrimitiveType<"boolean">} [isDenied]
+ * @param {ActionParam.PrimitiveType<"string">} hsClassificationCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} screenedAt
  * @param {ActionParam.PrimitiveType<"string">} screeningResult
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -145,7 +163,7 @@ export namespace screenExportControl {
 export interface screenExportControl extends ActionDefinition<screenExportControl.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'screenExportControl';
-    description: 'Performs an export-control screening on a run package item, checking HS classification against denied-party lists and recording the result.';
+    description: 'Performs export control screening on a production order or manufacturer, checking against denied-party lists and HS classifications.';
     displayName: 'Screen Export Control';
     modifiedEntities: {
       ExportControlScreening: {

@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-tsukuru-aozora" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsukuru-aozora-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.tsukurumanufacturingontology" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.tsukurumanufacturingorchestration" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiTsukuruAozora" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Tsukuru Manufacturing Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Tsukuru factory-direct ordering actor, covering production orders, manufacturers, quality inspections, process catalogs, and export-control screening within the Kotoba marketplace eco" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/tsukuru-manufacturing-ontology-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Tsukuru Manufacturing Orchestration" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for the Tsukuru factory-direct ordering actor, covering manufacturer registration, production order lifecycle, quality inspection, export control screening, and factory registry management." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "tsukuruManufacturingOrchestrationToRepositoryAnchor",
+    "fromObject": "Manufacturer",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "tsukuruManufacturingOrchestrationToCanonicalParent",
+    "fromObject": "Manufacturer",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
+export const SDK_PACKAGE_NAME = "@itonami/tsukuru-manufacturing-orchestration-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,14 +39,18 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "ProductionOrder": "entityId",
   "Manufacturer": "entityId",
+  "ProductionOrder": "entityId",
   "QualityInspection": "entityId",
-  "ProcessCatalogEntry": "entityId",
+  "Factory": "entityId",
   "ExportControlScreening": "entityId",
-  "RunPackage": "entityId"
+  "ProductionProgress": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
+  "register-manufacturer": {
+    "objectType": "Manufacturer",
+    "primaryKey": "entityId"
+  },
   "create-production-order": {
     "objectType": "ProductionOrder",
     "primaryKey": "entityId"
@@ -37,16 +63,12 @@ export const ACTION_BINDINGS = {
     "objectType": "QualityInspection",
     "primaryKey": "entityId"
   },
-  "validate-run-package": {
-    "objectType": "RunPackage",
-    "primaryKey": "entityId"
-  },
   "screen-export-control": {
     "objectType": "ExportControlScreening",
     "primaryKey": "entityId"
   },
-  "register-manufacturer": {
-    "objectType": "Manufacturer",
+  "report-production-milestone": {
+    "objectType": "ProductionProgress",
     "primaryKey": "entityId"
   }
 } as const;
